@@ -44,6 +44,24 @@ const CATEGORY_SVGS: Record<string, string> = {
   dicas: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`
 };
 
+// Camadas de Mapa Livres e Gratuitas (Sem exigência de API Key)
+const MAP_LAYERS_CONFIG = {
+  streets: {
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    options: {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }
+  },
+  satellite: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    options: {
+      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+      maxZoom: 19
+    }
+  }
+};
+
 export const InteractiveMapSection: React.FC<InteractiveMapSectionProps> = ({
   places,
   isVipMode,
@@ -52,10 +70,12 @@ export const InteractiveMapSection: React.FC<InteractiveMapSectionProps> = ({
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const currentTileLayerRef = useRef<L.TileLayer | null>(null);
   const markersGroupRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
 
   const [selectedMapCategory, setSelectedMapCategory] = useState<CategoryId | 'all'>('all');
+  const [mapStyle, setMapStyle] = useState<'streets' | 'satellite'>('streets');
   const [userLocation, setUserLocation] = useState<UserCoordinates | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [gpsStatusMessage, setGpsStatusMessage] = useState<string | null>(null);
@@ -80,12 +100,10 @@ export const InteractiveMapSection: React.FC<InteractiveMapSectionProps> = ({
       attributionControl: true
     });
 
-    // Camada de Mapa OpenStreetMap (Dark Carto Voyager / CARTO Dark Matter)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map);
+    // Camada inicial do Mapa (OpenStreetMap oficial, 100% gratuita sem API key)
+    const initialConfig = MAP_LAYERS_CONFIG[mapStyle];
+    const initialLayer = L.tileLayer(initialConfig.url, initialConfig.options).addTo(map);
+    currentTileLayerRef.current = initialLayer;
 
     const markersGroup = L.layerGroup().addTo(map);
     markersGroupRef.current = markersGroup;
@@ -94,8 +112,24 @@ export const InteractiveMapSection: React.FC<InteractiveMapSectionProps> = ({
     return () => {
       map.remove();
       mapInstanceRef.current = null;
+      currentTileLayerRef.current = null;
     };
   }, [isVipMode]);
+
+  // Atualização dinâmica da camada (Ruas / Satélite) sem recriar marcadores
+  useEffect(() => {
+    if (!mapInstanceRef.current) return;
+
+    if (currentTileLayerRef.current) {
+      mapInstanceRef.current.removeLayer(currentTileLayerRef.current);
+    }
+
+    const config = MAP_LAYERS_CONFIG[mapStyle];
+    const newLayer = L.tileLayer(config.url, config.options).addTo(mapInstanceRef.current);
+    // Assegura que o mapa fique abaixo dos marcadores
+    newLayer.bringToBack();
+    currentTileLayerRef.current = newLayer;
+  }, [mapStyle]);
 
   // Atualização dos Marcadores Dinâmicos quando for VIP
   useEffect(() => {
@@ -332,16 +366,39 @@ export const InteractiveMapSection: React.FC<InteractiveMapSectionProps> = ({
                 ))}
               </div>
 
-              {/* Botão de Geolocalização */}
-              <button
-                className={`gps-locate-btn ${isLocating ? 'locating' : ''}`}
-                onClick={handleLocateUser}
-                disabled={isLocating}
-                title="Detectar minha localização atual no GPS"
-              >
-                <Crosshair size={16} />
-                <span>{isLocating ? 'Detectando GPS...' : 'Minha Localização'}</span>
-              </button>
+              {/* Ações da Direita: Alternador de Visualização & GPS */}
+              <div className="map-right-actions">
+                <div className="map-style-toggle" role="group" aria-label="Estilo do mapa">
+                  <button
+                    type="button"
+                    className={`map-style-btn ${mapStyle === 'streets' ? 'active' : ''}`}
+                    onClick={() => setMapStyle('streets')}
+                    title="Mapa de Ruas Oficial (OpenStreetMap)"
+                  >
+                    <Layers size={13} />
+                    <span>Ruas</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`map-style-btn ${mapStyle === 'satellite' ? 'active' : ''}`}
+                    onClick={() => setMapStyle('satellite')}
+                    title="Foto de Satélite em Alta Resolução (Esri)"
+                  >
+                    <Eye size={13} />
+                    <span>Satélite</span>
+                  </button>
+                </div>
+
+                <button
+                  className={`gps-locate-btn ${isLocating ? 'locating' : ''}`}
+                  onClick={handleLocateUser}
+                  disabled={isLocating}
+                  title="Detectar minha localização atual no GPS"
+                >
+                  <Crosshair size={15} />
+                  <span>{isLocating ? 'Detectando GPS...' : 'Minha Localização'}</span>
+                </button>
+              </div>
             </div>
 
             {/* Notificação de Status do GPS */}
@@ -543,6 +600,51 @@ export const InteractiveMapSection: React.FC<InteractiveMapSectionProps> = ({
           background: rgba(0, 180, 216, 0.15);
           border-color: #00B4D8;
           color: #F8FAFC;
+        }
+
+        .map-right-actions {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          flex-shrink: 0;
+          flex-wrap: wrap;
+        }
+
+        .map-style-toggle {
+          display: inline-flex;
+          align-items: center;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius-full);
+          padding: 2px;
+          gap: 2px;
+        }
+
+        .map-style-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          padding: 0.35rem 0.75rem;
+          background: transparent;
+          border: none;
+          border-radius: var(--radius-full);
+          color: #94A3B8;
+          font-family: var(--font-display);
+          font-size: 0.75rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all var(--transition-fast);
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .map-style-btn:hover {
+          color: #F8FAFC;
+        }
+
+        .map-style-btn.active {
+          background: #00B4D8;
+          color: #060B11;
+          box-shadow: 0 0 10px rgba(0, 180, 216, 0.4);
         }
 
         .gps-locate-btn {
