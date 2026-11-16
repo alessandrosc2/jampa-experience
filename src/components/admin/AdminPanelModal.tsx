@@ -648,6 +648,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       slogan: '',
       categoryId: firstCat.id as CategoryId,
       categoryLabel: firstCat.label,
+      categoryIds: [firstCat.id as string],
       modalityName: 'Praias',
       topicIds: ['praias'],
       rating: 5.0,
@@ -692,6 +693,30 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     }
     setEditingPlace({ ...normalized, modalityName });
     setIsEditingPlace(true);
+  };
+
+  const handleTogglePlaceCategory = (catId: string) => {
+    const current = editingPlace.categoryIds && editingPlace.categoryIds.length > 0
+      ? editingPlace.categoryIds
+      : [editingPlace.categoryId || 'praias'];
+
+    let updated: string[];
+    if (current.includes(catId)) {
+      updated = current.filter((c) => c !== catId);
+      if (updated.length === 0) updated = [catId];
+    } else {
+      updated = [...current, catId];
+    }
+
+    const primeCat = (updated[0] as CategoryId) || editingPlace.categoryId;
+    const catObj = categories.find((c) => c.id === primeCat);
+
+    setEditingPlace({
+      ...editingPlace,
+      categoryIds: updated,
+      categoryId: primeCat,
+      categoryLabel: catObj ? catObj.label : editingPlace.categoryLabel
+    });
   };
 
   const handleTogglePlaceTopic = (topicId: string) => {
@@ -744,6 +769,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         slogan: editingPlace.slogan ? editingPlace.slogan.trim() : '',
         categoryId: (editingPlace.categoryId || 'praias') as CategoryId,
         categoryLabel: catObj ? catObj.label : 'Praias & Enseadas',
+        categoryIds: editingPlace.categoryIds && editingPlace.categoryIds.length > 0
+          ? editingPlace.categoryIds
+          : [editingPlace.categoryId || 'praias'],
         neighborhood: editingPlace.neighborhood.trim(),
         neighborhoodId: neighId,
         modalityName: editingPlace.modalityName,
@@ -2133,6 +2161,36 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       <option value="alto">Sofisticado ($$$)</option>
                       <option value="luxo">Luxo ($$$$)</option>
                     </select>
+                  </div>
+                </div>
+
+                {/* SELETOR MULTICATEGORIA (1 CADASTRO -> N SEÇÕES NO GUIA) */}
+                <div className="form-group" style={{ marginBottom: '1.25rem', background: 'rgba(0, 180, 216, 0.05)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid rgba(0, 180, 216, 0.25)' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#38BDF8', fontWeight: 800 }}>
+                    <Sparkles size={16} color="#00B4D8" />
+                    <span>Em quais seções do Guia este local deve aparecer? (Marque todas que quiser) *</span>
+                  </label>
+                  <p style={{ fontSize: '0.8rem', color: '#CBD5E1', margin: '0.25rem 0 0.75rem 0' }}>
+                    💡 <strong>Cadastre apenas 1 vez:</strong> Marque onde deseja que apareça (ex: o Restaurante Mangai pode ser marcado em <strong>Restaurantes</strong> e em <strong>Dicas</strong> no <strong>Bairro Manaíra</strong>).
+                  </p>
+                  <div className="topic-checkboxes-grid">
+                    {categories.map((cat) => {
+                      const isCatChecked = (editingPlace.categoryIds || [editingPlace.categoryId || 'praias']).includes(cat.id);
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          className={`topic-tag-check-btn ${isCatChecked ? 'active' : ''}`}
+                          onClick={() => handleTogglePlaceCategory(cat.id)}
+                          style={{ borderColor: isCatChecked ? cat.accentColor || '#00B4D8' : undefined }}
+                        >
+                          <span className="check-box-indicator" style={{ background: isCatChecked ? cat.accentColor || '#00B4D8' : undefined, color: isCatChecked ? '#060B11' : undefined }}>
+                            {isCatChecked ? '✓' : '+'}
+                          </span>
+                          <span>{cat.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

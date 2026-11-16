@@ -1,191 +1,388 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Umbrella,
   UtensilsCrossed,
   GlassWater,
-  Coffee,
-  Hotel,
   Compass,
-  Camera,
-  Sunset,
-  ShoppingBag,
+  Hotel,
   Landmark,
-  Moon,
+  ShoppingBag,
   Lightbulb,
-  Sparkles,
-  LayoutGrid,
-  Trees,
-  Car,
-  Palmtree,
-  Ship,
-  Sparkle,
   HeartPulse,
-  ShieldAlert,
-  PhoneCall,
-  Phone,
-  Stethoscope,
-  Key,
-  Wrench,
-  AlertCircle,
-  Scissors,
-  Activity,
-  Shield,
-  Flame,
-  Crosshair,
-  Waves
+  MapPin,
+  Waves,
+  Sparkles,
+  ArrowRight,
+  Layers,
+  ChevronRight,
+  Grid
 } from 'lucide-react';
-import { CategoryId, CategoryInfo } from '../../types/place';
+import { CategoryId, CategoryInfo, Neighborhood } from '../../types/place';
 import { CATEGORIES as DEFAULT_CATEGORIES } from '../../data/categories';
 import { analyticsService } from '../../services/analyticsService';
 
-interface CategoryNavProps {
+export interface CategoryNavProps {
   categories?: CategoryInfo[];
   selectedCategory: CategoryId | 'all';
   onSelectCategory: (id: CategoryId | 'all') => void;
+  selectedNeighborhood?: string;
+  onSelectNeighborhood?: (slug: string) => void;
+  activeViewMode: 'hub' | 'category' | 'neighborhood' | 'all';
+  onChangeViewMode: (mode: 'hub' | 'category' | 'neighborhood' | 'all') => void;
   onOpenTides?: () => void;
+  neighborhoods?: Neighborhood[];
+  placesCount?: number;
 }
 
-const iconMap: Record<string, React.ReactNode> = {
-  Umbrella: <Umbrella size={18} />,
-  UtensilsCrossed: <UtensilsCrossed size={18} />,
-  GlassWater: <GlassWater size={18} />,
-  Coffee: <Coffee size={18} />,
-  Hotel: <Hotel size={18} />,
-  Compass: <Compass size={18} />,
-  Camera: <Camera size={18} />,
-  Sunset: <Sunset size={18} />,
-  ShoppingBag: <ShoppingBag size={18} />,
-  Landmark: <Landmark size={18} />,
-  Moon: <Moon size={18} />,
-  Lightbulb: <Lightbulb size={18} />,
-  Trees: <Trees size={18} />,
-  Car: <Car size={18} />,
-  Palmtree: <Palmtree size={18} />,
-  Ship: <Ship size={18} />,
-  Sparkles: <Sparkles size={18} />,
-  HeartPulse: <HeartPulse size={18} />,
-  ShieldAlert: <ShieldAlert size={18} />,
-  PhoneCall: <PhoneCall size={18} />,
-  Phone: <Phone size={18} />,
-  Stethoscope: <Stethoscope size={18} />,
-  Key: <Key size={18} />,
-  Wrench: <Wrench size={18} />,
-  AlertCircle: <AlertCircle size={18} />,
-  Scissors: <Scissors size={18} />,
-  Activity: <Activity size={18} />,
-  Shield: <Shield size={18} />,
-  Flame: <Flame size={18} />,
-  Crosshair: <Crosshair size={18} />,
-  Waves: <Waves size={18} />
-};
+// 9 Categorias Oficiais Solicitadas pelo Usuário
+const APP_CATEGORIES: { id: CategoryId; label: string; icon: React.ReactNode; desc: string; badge: string; color: string }[] = [
+  {
+    id: 'praias',
+    label: 'Praias',
+    icon: <Umbrella size={24} />,
+    desc: 'Piscinas mornas de Tambaú, Bessa e falésias do Sul',
+    badge: 'Piscinas & Orla',
+    color: '#00B4D8'
+  },
+  {
+    id: 'restaurantes',
+    label: 'Restaurantes',
+    icon: <UtensilsCrossed size={24} />,
+    desc: 'Mangai, frutos do mar, comida sertaneja e bistrôs',
+    badge: 'Onde Comer',
+    color: '#F4A261'
+  },
+  {
+    id: 'bares',
+    label: 'Bares',
+    icon: <GlassWater size={24} />,
+    desc: 'Drinks artesanais, petiscos e música ao vivo na orla',
+    badge: 'Noite & Música',
+    color: '#E76F51'
+  },
+  {
+    id: 'passeios',
+    label: 'Passeios',
+    icon: <Compass size={24} />,
+    desc: 'Picãozinho, Seixas, Areia Vermelha e catamarãs',
+    badge: 'Náutica & Ilhas',
+    color: '#0077B6'
+  },
+  {
+    id: 'hoteis',
+    label: 'Hotéis e Acomodações',
+    icon: <Hotel size={24} />,
+    desc: 'Pousadas charmosas e resorts pé na areia',
+    badge: 'Hospedagem',
+    color: '#2EC4B6'
+  },
+  {
+    id: 'cultura',
+    label: 'Arte e Cultura',
+    icon: <Landmark size={24} />,
+    desc: 'Centro Histórico barroco, museus e casarões',
+    badge: 'Patrimônio',
+    color: '#F59E0B'
+  },
+  {
+    id: 'compras',
+    label: 'Compras',
+    icon: <ShoppingBag size={24} />,
+    desc: 'Feirinhas de artesanato, renda renascença e shoppings',
+    badge: 'Feiras & Lojas',
+    color: '#A78BFA'
+  },
+  {
+    id: 'dicas',
+    label: 'Dicas',
+    icon: <Lightbulb size={24} />,
+    desc: 'Horários sem fila, vagas fáceis e segredos dos nativos',
+    badge: 'Exclusivo',
+    color: '#10B981'
+  },
+  {
+    id: 'emergencias',
+    label: 'Emergência',
+    icon: <HeartPulse size={24} />,
+    desc: 'Hospitais, UPAs, farmácias 24h e utilidades públicas',
+    badge: 'Plantão 24h',
+    color: '#EF4444'
+  }
+];
+
+// Principais Bairros & Praias para Exploração Geográfica
+const APP_NEIGHBORHOODS = [
+  {
+    slug: 'manaira',
+    name: 'Praia de Manaíra',
+    tag: 'Polo Gastronômico',
+    desc: 'Restaurante Mangai, NAU, shopping e calçadão movimentado',
+    color: '#F4A261',
+    icon: '🍤'
+  },
+  {
+    slug: 'tambau',
+    name: 'Praia de Tambaú',
+    tag: 'Coração Turístico',
+    desc: 'Feirinha de artesanato, catamarãs para Picãozinho e orla viva',
+    color: '#00B4D8',
+    icon: '⛵'
+  },
+  {
+    slug: 'cabo-branco',
+    name: 'Praia de Cabo Branco',
+    tag: 'Tranquilidade & Falésias',
+    desc: 'Orla arborizada para caminhadas, quiosques e vista do Farol',
+    color: '#2EC4B6',
+    icon: '🏖️'
+  },
+  {
+    slug: 'bessa',
+    name: 'Praia do Bessa (Caribessa)',
+    tag: 'Águas Calmas',
+    desc: 'Piscinas naturais na beira da areia, caiaques e quiosques descontraídos',
+    color: '#38BDF8',
+    icon: '🌊'
+  },
+  {
+    slug: 'seixas',
+    name: 'Ponta do Seixas & Farol',
+    tag: 'Extremo Oriental',
+    desc: 'Onde o sol nasce primeiro nas Américas e piscinas de corais',
+    color: '#FB923C',
+    icon: '🌅'
+  },
+  {
+    slug: 'centro-historico',
+    name: 'Centro Histórico & Sanhauá',
+    tag: 'História & Pôr do Sol',
+    desc: 'Igreja de São Francisco, Centro Cultural e casarões coloniais',
+    color: '#F59E0B',
+    icon: '🏛️'
+  },
+  {
+    slug: 'costa-do-conde',
+    name: 'Costa do Conde & Sul',
+    tag: 'Falésias Multicoloridas',
+    desc: 'Praias de Coqueirinho, Tambaba, Tabatinga e cânions de areia',
+    color: '#10B981',
+    icon: '🌴'
+  },
+  {
+    slug: 'cabedelo',
+    name: 'Cabedelo & Jacaré',
+    tag: 'Pôr do Sol & Fortaleza',
+    desc: 'O famoso saxofone no Rio Sanhauá e Fortaleza de Santa Catarina',
+    color: '#818CF8',
+    icon: '🎷'
+  }
+];
 
 export const CategoryNav: React.FC<CategoryNavProps> = ({
-  categories = DEFAULT_CATEGORIES,
   selectedCategory,
   onSelectCategory,
+  selectedNeighborhood = 'all',
+  onSelectNeighborhood,
+  activeViewMode,
+  onChangeViewMode,
   onOpenTides
 }) => {
+  const [hubTab, setHubTab] = useState<'categories' | 'neighborhoods'>('categories');
+
+  // Ao selecionar uma categoria pelo Hub
+  const handlePickCategory = (catId: CategoryId) => {
+    analyticsService.trackSelectCategory(catId, catId);
+    onSelectCategory(catId);
+    if (onSelectNeighborhood) onSelectNeighborhood('all');
+    onChangeViewMode('category');
+
+    // Scroll suave até a área de conteúdo
+    const el = document.getElementById('previa');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  // Ao selecionar um bairro pelo Hub
+  const handlePickNeighborhood = (slug: string) => {
+    if (onSelectNeighborhood) onSelectNeighborhood(slug);
+    onSelectCategory('all');
+    onChangeViewMode('neighborhood');
+
+    const el = document.getElementById('previa');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  // Ver todas as opções
+  const handleViewAll = () => {
+    onSelectCategory('all');
+    if (onSelectNeighborhood) onSelectNeighborhood('all');
+    onChangeViewMode('all');
+
+    const el = document.getElementById('previa');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className="category-nav-wrapper" id="categorias">
+    <div className="app-hub-wrapper" id="categorias">
       <div className="container">
-        <div className="category-header-wrap">
+        {/* Cabeçalho do Hub Estilo App */}
+        <div className="hub-header-wrap text-center">
           <div className="section-title-tag">
             <Sparkles size={14} color="#00B4D8" />
-            <span>CATEGORIAS TEMÁTICAS</span>
+            <span>GUIA INTERATIVO ESTILO APP</span>
           </div>
-          <h2 className="section-main-heading">
-            O que você quer viver em <span className="text-cyan">João Pessoa?</span>
+          <h2 className="hub-main-heading">
+            O que você quer explorar em <span className="text-cyan">João Pessoa?</span>
           </h2>
-          <p className="section-subtext">
-            Conteúdo cuidadosamente selecionado para você aproveitar o melhor de João Pessoa com tranquilidade e praticidade.
+          <p className="hub-subtext">
+            Escolha uma categoria ou explore por bairro para ver recomendações selecionadas.
           </p>
 
-          {/* Botão de Destaque da Tábua de Marés */}
-          {onOpenTides && (
+          {/* Alternador de Modo: Por Categorias vs Por Bairros */}
+          <div className="hub-mode-tabs" role="tablist">
             <button
               type="button"
-              className="tide-header-shortcut-btn"
-              onClick={onOpenTides}
-              title="Abrir Tábua de Marés de João Pessoa (7 Dias)"
+              className={`hub-tab-btn ${hubTab === 'categories' ? 'active' : ''}`}
+              onClick={() => setHubTab('categories')}
+              role="tab"
+              aria-selected={hubTab === 'categories'}
             >
-              <Waves size={15} color="#00B4D8" />
-              <span>🌊 Consultar Tábua de Marés Oficial (7 Dias)</span>
-              <span className="tide-shortcut-badge">Ao Vivo</span>
+              <Grid size={16} />
+              <span>Categorias Temáticas</span>
             </button>
-          )}
+            <button
+              type="button"
+              className={`hub-tab-btn ${hubTab === 'neighborhoods' ? 'active' : ''}`}
+              onClick={() => setHubTab('neighborhoods')}
+              role="tab"
+              aria-selected={hubTab === 'neighborhoods'}
+            >
+              <MapPin size={16} />
+              <span>Explorar por Bairros & Praias</span>
+            </button>
+          </div>
         </div>
 
-        {/* Scrollable Categories List */}
-        <div className="category-scroll-container">
-          <button
-            className={`category-pill ${selectedCategory === 'all' ? 'active' : ''}`}
-            onClick={() => {
-              analyticsService.trackSelectCategory('all', 'Todas as Experiências');
-              onSelectCategory('all');
-            }}
-          >
-            <div className="cat-icon-box">
-              <LayoutGrid size={18} />
-            </div>
-            <span className="cat-label">Todas as Experiências</span>
-          </button>
+        {/* ======================================================== */}
+        {/* ABA 1: CATEGORIAS TEMÁTICAS ESTILO APP (9 OPÇÕES)        */}
+        {/* ======================================================== */}
+        {hubTab === 'categories' && (
+          <div className="app-hub-grid">
+            {APP_CATEGORIES.map((cat) => {
+              const isSelected = activeViewMode === 'category' && selectedCategory === cat.id;
+              return (
+                <div
+                  key={cat.id}
+                  className={`hub-app-card ${isSelected ? 'active-card' : ''}`}
+                  onClick={() => handlePickCategory(cat.id)}
+                  style={{ '--cat-theme': cat.color } as React.CSSProperties}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && handlePickCategory(cat.id)}
+                >
+                  <div className="hub-card-top">
+                    <div className="hub-icon-bubble" style={{ color: cat.color, background: `${cat.color}18`, borderColor: `${cat.color}40` }}>
+                      {cat.icon}
+                    </div>
+                    <span className="hub-pill-badge" style={{ color: cat.color, background: `${cat.color}15`, borderColor: `${cat.color}35` }}>
+                      {cat.badge}
+                    </span>
+                  </div>
 
-          {/* Botão Direto na Grade de Categorias */}
+                  <div className="hub-card-body">
+                    <h3 className="hub-card-title">{cat.label}</h3>
+                    <p className="hub-card-desc">{cat.desc}</p>
+                  </div>
+
+                  <div className="hub-card-footer">
+                    <span className="hub-action-label">Ver {cat.label}</span>
+                    <ArrowRight size={15} className="hub-arrow-icon" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ======================================================== */}
+        {/* ABA 2: EXPLORAR POR BAIRROS & PRAIAS                     */}
+        {/* ======================================================== */}
+        {hubTab === 'neighborhoods' && (
+          <div className="app-hub-neighborhoods-grid">
+            {APP_NEIGHBORHOODS.map((neigh) => {
+              const isSelected = activeViewMode === 'neighborhood' && selectedNeighborhood === neigh.slug;
+              return (
+                <div
+                  key={neigh.slug}
+                  className={`hub-neigh-card ${isSelected ? 'active-card' : ''}`}
+                  onClick={() => handlePickNeighborhood(neigh.slug)}
+                  style={{ '--neigh-theme': neigh.color } as React.CSSProperties}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && handlePickNeighborhood(neigh.slug)}
+                >
+                  <div className="neigh-card-top">
+                    <span className="neigh-emoji">{neigh.icon}</span>
+                    <span className="neigh-tag-badge" style={{ color: neigh.color }}>
+                      {neigh.tag}
+                    </span>
+                  </div>
+
+                  <h3 className="neigh-card-title">{neigh.name}</h3>
+                  <p className="neigh-card-desc">{neigh.desc}</p>
+
+                  <div className="neigh-card-footer">
+                    <span>Ver tudo em {neigh.name.split(' ')[0] === 'Praia' ? neigh.name : neigh.name.split('&')[0]}</span>
+                    <ChevronRight size={16} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Atalhos Rápidos no Rodapé do Hub */}
+        <div className="hub-quick-shortcuts-row">
           {onOpenTides && (
             <button
               type="button"
-              className="category-pill tide-pill"
-              onClick={() => {
-                analyticsService.trackTideView();
-                onOpenTides();
-              }}
-              style={{ '--cat-accent': '#00B4D8' } as React.CSSProperties}
+              className="shortcut-pill-btn tide"
+              onClick={onOpenTides}
+              title="Abrir Tábua de Marés Oficial (7 Dias)"
             >
-              <div className="cat-icon-box">
-                <Waves size={18} color="#00B4D8" />
-              </div>
-              <span className="cat-label">🌊 Tábua de Marés</span>
+              <Waves size={16} color="#00B4D8" />
+              <span>🌊 Tábua de Marés Oficial (7 Dias)</span>
+              <span className="shortcut-live-badge">Ao Vivo</span>
             </button>
           )}
 
-          {categories.map((cat) => {
-            const isSelected = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                className={`category-pill ${isSelected ? 'active' : ''}`}
-                onClick={() => {
-                  analyticsService.trackSelectCategory(cat.id, cat.label);
-                  onSelectCategory(cat.id);
-                }}
-                style={{
-                  '--cat-accent': cat.accentColor
-                } as React.CSSProperties}
-              >
-                <div className="cat-icon-box">
-                  {iconMap[cat.iconName] || <Compass size={18} />}
-                </div>
-                <span className="cat-label">{cat.label}</span>
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            className={`shortcut-pill-btn all ${activeViewMode === 'all' ? 'active' : ''}`}
+            onClick={handleViewAll}
+            title="Ver todas as 35+ experiências no catálogo geral"
+          >
+            <Layers size={16} />
+            <span>🗂️ Ver Todas as Opções (Catálogo Completo)</span>
+          </button>
         </div>
       </div>
 
       <style>{`
-        .category-nav-wrapper {
+        .app-hub-wrapper {
           padding: var(--space-3xl) 0 var(--space-xl);
-          background: linear-gradient(180deg, transparent 0%, rgba(12, 20, 31, 0.4) 100%);
+          background: linear-gradient(180deg, transparent 0%, rgba(10, 18, 28, 0.7) 100%);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .category-header-wrap {
-          text-align: center;
-          max-width: 650px;
-          margin: 0 auto var(--space-xl);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: var(--space-xs);
+        .hub-header-wrap {
+          max-width: 680px;
+          margin: 0 auto var(--space-2xl);
         }
 
         .section-title-tag {
@@ -193,64 +390,296 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
           align-items: center;
           gap: 0.4rem;
           font-size: 0.75rem;
-          font-weight: 700;
+          font-weight: 800;
           letter-spacing: 0.1em;
           color: #00B4D8;
           text-transform: uppercase;
+          margin-bottom: 0.5rem;
         }
 
-        .section-main-heading {
+        .hub-main-heading {
           font-family: var(--font-display);
           font-size: clamp(1.75rem, 3.5vw, 2.5rem);
           font-weight: 800;
           color: #F8FAFC;
           line-height: 1.2;
+          margin-bottom: 0.75rem;
         }
 
-        .section-subtext {
+        .hub-subtext {
           font-size: 0.95rem;
           color: #CBD5E1;
           line-height: 1.5;
         }
 
-        .tide-header-shortcut-btn {
+        /* TABS DE SELEÇÃO: CATEGORIAS VS BAIRROS */
+        .hub-mode-tabs {
+          display: inline-flex;
+          align-items: center;
+          background: rgba(15, 24, 37, 0.9);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: var(--radius-full);
+          padding: 4px;
+          margin-top: var(--space-lg);
+          gap: 4px;
+        }
+
+        .hub-tab-btn {
           display: inline-flex;
           align-items: center;
           gap: 0.5rem;
-          padding: 0.55rem 1.15rem;
-          min-height: 44px;
-          margin-top: 0.5rem;
-          background: rgba(0, 180, 216, 0.08);
-          border: 1px solid rgba(0, 180, 216, 0.3);
+          padding: 0.65rem 1.25rem;
           border-radius: var(--radius-full);
-          color: #E2E8F0;
-          font-size: 0.85rem;
+          border: none;
+          background: transparent;
+          color: #94A3B8;
+          font-family: var(--font-display);
+          font-size: 0.875rem;
           font-weight: 700;
           cursor: pointer;
+          transition: all 0.25s ease;
           -webkit-tap-highlight-color: transparent;
-          transition: all 0.2s ease;
         }
 
-        @media (max-width: 768px) {
-          .tide-header-shortcut-btn {
-            width: 100%;
-            justify-content: center;
-            font-size: 0.875rem;
-          }
+        .hub-tab-btn:hover {
+          color: #F8FAFC;
         }
 
-        .tide-header-shortcut-btn:hover {
+        .hub-tab-btn.active {
+          background: linear-gradient(135deg, #00B4D8 0%, #0077B6 100%);
+          color: #060B11;
+          box-shadow: 0 4px 15px rgba(0, 180, 216, 0.35);
+        }
+
+        /* GRID ESTILO APP DAS 9 CATEGORIAS */
+        .app-hub-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: var(--space-lg);
+          margin-bottom: var(--space-2xl);
+        }
+
+        .hub-app-card {
+          background: linear-gradient(145deg, rgba(16, 26, 41, 0.85) 0%, rgba(9, 16, 26, 0.95) 100%);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          border-radius: var(--radius-lg);
+          padding: var(--space-xl);
+          display: flex;
+          flex-direction: column;
+          cursor: pointer;
+          transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s, box-shadow 0.25s;
+          position: relative;
+          overflow: hidden;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .hub-app-card::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(circle at top left, var(--cat-theme, #00B4D8), transparent 70%);
+          opacity: 0.04;
+          transition: opacity 0.25s;
+        }
+
+        .hub-app-card:hover {
+          transform: translateY(-5px);
+          border-color: var(--cat-theme, #00B4D8);
+          box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(0, 180, 216, 0.15);
+        }
+
+        .hub-app-card:hover::before {
+          opacity: 0.12;
+        }
+
+        .hub-app-card.active-card {
+          border-color: var(--cat-theme, #00B4D8);
+          box-shadow: 0 0 20px rgba(0, 180, 216, 0.3);
+          background: rgba(16, 26, 41, 0.95);
+        }
+
+        .hub-card-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: var(--space-md);
+        }
+
+        .hub-icon-bubble {
+          width: 52px;
+          height: 52px;
+          border-radius: var(--radius-md);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid;
+          transition: transform 0.25s;
+        }
+
+        .hub-app-card:hover .hub-icon-bubble {
+          transform: scale(1.08);
+        }
+
+        .hub-pill-badge {
+          font-size: 0.6875rem;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          padding: 0.25rem 0.65rem;
+          border-radius: var(--radius-full);
+          border: 1px solid;
+        }
+
+        .hub-card-body {
+          flex: 1;
+          margin-bottom: var(--space-md);
+        }
+
+        .hub-card-title {
+          font-family: var(--font-display);
+          font-size: 1.25rem;
+          font-weight: 800;
+          color: #F8FAFC;
+          margin-bottom: 0.4rem;
+        }
+
+        .hub-card-desc {
+          font-size: 0.875rem;
+          color: #CBD5E1;
+          line-height: 1.45;
+        }
+
+        .hub-card-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-top: var(--space-sm);
+          border-top: 1px solid rgba(255, 255, 255, 0.06);
+          color: var(--cat-theme, #38BDF8);
+          font-size: 0.8125rem;
+          font-weight: 700;
+        }
+
+        .hub-arrow-icon {
+          transition: transform 0.2s;
+        }
+
+        .hub-app-card:hover .hub-arrow-icon {
+          transform: translateX(4px);
+        }
+
+        /* GRID DE BAIRROS */
+        .app-hub-neighborhoods-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: var(--space-md);
+          margin-bottom: var(--space-2xl);
+        }
+
+        .hub-neigh-card {
+          background: linear-gradient(145deg, rgba(16, 26, 41, 0.9) 0%, rgba(9, 16, 26, 0.95) 100%);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          border-radius: var(--radius-lg);
+          padding: var(--space-lg);
+          display: flex;
+          flex-direction: column;
+          cursor: pointer;
+          transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s, box-shadow 0.25s;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .hub-neigh-card:hover {
+          transform: translateY(-4px);
+          border-color: var(--neigh-theme, #00B4D8);
+          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 180, 216, 0.15);
+        }
+
+        .neigh-card-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: var(--space-sm);
+        }
+
+        .neigh-emoji {
+          font-size: 1.5rem;
+        }
+
+        .neigh-tag-badge {
+          font-size: 0.6875rem;
+          font-weight: 800;
+          text-transform: uppercase;
+        }
+
+        .neigh-card-title {
+          font-family: var(--font-display);
+          font-size: 1.1rem;
+          font-weight: 800;
+          color: #F8FAFC;
+          margin-bottom: 0.35rem;
+        }
+
+        .neigh-card-desc {
+          font-size: 0.8125rem;
+          color: #CBD5E1;
+          line-height: 1.4;
+          flex: 1;
+          margin-bottom: var(--space-md);
+        }
+
+        .neigh-card-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-top: var(--space-xs);
+          border-top: 1px solid rgba(255, 255, 255, 0.06);
+          color: var(--neigh-theme, #38BDF8);
+          font-size: 0.75rem;
+          font-weight: 700;
+        }
+
+        /* ATALHOS RÁPIDOS NO RODAPÉ DO HUB */
+        .hub-quick-shortcuts-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--space-md);
+          flex-wrap: wrap;
+          padding-top: var(--space-md);
+        }
+
+        .shortcut-pill-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.6rem;
+          padding: 0.65rem 1.35rem;
+          min-height: 46px;
+          border-radius: var(--radius-full);
+          font-family: var(--font-display);
+          font-size: 0.875rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.25s ease;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .shortcut-pill-btn.tide {
+          background: rgba(0, 180, 216, 0.08);
+          border: 1px solid rgba(0, 180, 216, 0.35);
+          color: #E2E8F0;
+        }
+
+        .shortcut-pill-btn.tide:hover {
           background: rgba(0, 180, 216, 0.2);
           border-color: #00B4D8;
           color: #F8FAFC;
-          box-shadow: 0 0 16px rgba(0, 180, 216, 0.3);
-          transform: translateY(-1px);
+          transform: translateY(-2px);
         }
 
-        .tide-shortcut-badge {
-          font-size: 0.675rem;
+        .shortcut-live-badge {
+          font-size: 0.6875rem;
           font-weight: 800;
-          padding: 0.1rem 0.45rem;
+          padding: 0.15rem 0.5rem;
           background: rgba(16, 185, 129, 0.2);
           border: 1px solid rgba(16, 185, 129, 0.4);
           color: #34D399;
@@ -258,91 +687,58 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
           text-transform: uppercase;
         }
 
-        .category-pill.tide-pill {
-          background: rgba(0, 180, 216, 0.12);
-          border-color: rgba(0, 180, 216, 0.4);
-          color: #00B4D8;
-        }
-
-        .category-pill.tide-pill:hover {
-          background: rgba(0, 180, 216, 0.25);
-          border-color: #00B4D8;
-          box-shadow: 0 0 16px rgba(0, 180, 216, 0.35);
-        }
-
-        .category-scroll-container {
-          display: flex;
-          align-items: center;
-          gap: var(--space-sm);
-          overflow-x: auto;
-          padding: var(--space-xs) var(--space-xs) var(--space-md);
-          scrollbar-width: thin;
-          scrollbar-color: rgba(0, 180, 216, 0.3) transparent;
-        }
-
-        .category-scroll-container::-webkit-scrollbar {
-          height: 4px;
-        }
-
-        .category-scroll-container::-webkit-scrollbar-thumb {
-          background: rgba(0, 180, 216, 0.3);
-          border-radius: 4px;
-        }
-
-        .category-pill {
-          display: flex;
-          align-items: center;
-          gap: 0.55rem;
-          padding: 0.5rem 1.15rem 0.5rem 0.6rem;
-          min-height: 44px;
-          background: rgba(12, 20, 31, 0.85);
-          border: 1px solid var(--border-subtle);
-          border-radius: var(--radius-full);
-          color: #CBD5E1;
-          font-family: var(--font-display);
-          font-size: 0.875rem;
-          font-weight: 600;
-          white-space: nowrap;
-          cursor: pointer;
-          -webkit-tap-highlight-color: transparent;
-          transition: all var(--transition-fast);
-          flex-shrink: 0;
-        }
-
-        .cat-icon-box {
-          width: 32px;
-          height: 32px;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.05);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #94A3B8;
-          transition: all var(--transition-fast);
-        }
-
-        .category-pill:hover {
-          background: rgba(255, 255, 255, 0.08);
-          border-color: rgba(255, 255, 255, 0.2);
+        .shortcut-pill-btn.all {
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.15);
           color: #F8FAFC;
+        }
+
+        .shortcut-pill-btn.all:hover {
+          background: rgba(255, 255, 255, 0.12);
+          border-color: rgba(255, 255, 255, 0.3);
           transform: translateY(-2px);
         }
 
-        .category-pill:hover .cat-icon-box {
-          background: rgba(0, 180, 216, 0.2);
-          color: #00B4D8;
+        /* RESPONSIVIDADE MOBILE */
+        @media (max-width: 992px) {
+          .app-hub-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+          .app-hub-neighborhoods-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
         }
 
-        .category-pill.active {
-          background: rgba(0, 180, 216, 0.15);
-          border-color: #00B4D8;
-          color: #F8FAFC;
-          box-shadow: 0 0 15px rgba(0, 180, 216, 0.25);
-        }
-
-        .category-pill.active .cat-icon-box {
-          background: #00B4D8;
-          color: #060B11;
+        @media (max-width: 640px) {
+          .app-hub-grid {
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+          }
+          .app-hub-neighborhoods-grid {
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+          }
+          .hub-app-card {
+            padding: var(--space-lg);
+          }
+          .hub-icon-bubble {
+            width: 44px;
+            height: 44px;
+          }
+          .hub-mode-tabs {
+            width: 100%;
+            display: flex;
+          }
+          .hub-tab-btn {
+            flex: 1;
+            justify-content: center;
+            padding: 0.55rem 0.5rem;
+            font-size: 0.78125rem;
+          }
+          .shortcut-pill-btn {
+            width: 100%;
+            justify-content: center;
+          }
         }
       `}</style>
     </div>

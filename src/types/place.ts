@@ -66,6 +66,7 @@ export interface Place {
   slogan?: string;
   categoryId: CategoryId;
   categoryLabel: string;
+  categoryIds?: string[];  // Array de categorias onde o local deve aparecer (ex: ['restaurantes', 'dicas'])
   neighborhood: string; // Bairro (ex: Tambaú, Cabo Branco, Manaíra, Ponta do Seixas, Centro Histórico)
   city?: string;
   state?: string;

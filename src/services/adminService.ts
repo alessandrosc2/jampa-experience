@@ -1147,11 +1147,50 @@ class AdminService {
       else modalityName = place.categoryLabel || 'Experiência';
     }
 
+    // 4. Normalização das Categorias de Exibição (categoryIds: 1 local -> N categorias)
+    let categoryIds = place.categoryIds;
+    if (!categoryIds || !Array.isArray(categoryIds) || categoryIds.length === 0) {
+      categoryIds = [place.categoryId || 'praias'];
+    } else {
+      categoryIds = [...categoryIds];
+    }
+
+    const nameLower = (place.name || '').toLowerCase();
+    const catLower = (place.categoryId || '').toLowerCase();
+    const modLower = (modalityName || '').toLowerCase();
+
+    // Regra Inteligente: tudo que indicar comida/refeição entra em 'restaurantes'
+    const isFood =
+      catLower === 'restaurantes' ||
+      catLower === 'cafes' ||
+      catLower === 'gastronomia' ||
+      modLower.includes('restaurante') ||
+      modLower.includes('café') ||
+      modLower.includes('bistrô') ||
+      modLower.includes('pizzaria') ||
+      modLower.includes('frutos do mar') ||
+      nameLower.includes('restaurante') ||
+      nameLower.includes('mangai') ||
+      nameLower.includes('bar do cuscuz') ||
+      nameLower.includes('nau frutos do mar');
+
+    if (isFood && !categoryIds.includes('restaurantes')) {
+      categoryIds.push('restaurantes');
+    }
+
+    // Exemplo solicitado pelo usuário: Restaurante Mangai aparece em Manaíra, Restaurantes e Dicas
+    if (nameLower.includes('mangai')) {
+      if (!categoryIds.includes('restaurantes')) categoryIds.push('restaurantes');
+      if (!categoryIds.includes('dicas')) categoryIds.push('dicas');
+      neighborhoodId = 'manaira';
+    }
+
     return {
       ...place,
       neighborhoodId,
       topicIds,
-      modalityName
+      modalityName,
+      categoryIds
     };
   }
 

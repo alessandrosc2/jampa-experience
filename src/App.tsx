@@ -109,6 +109,8 @@ export function App() {
   }, [placesVersion]);
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>('all');
+  const [activeViewMode, setActiveViewMode] = useState<'hub' | 'category' | 'neighborhood' | 'all'>('hub');
+  const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>('all');
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
   
   // Modais
@@ -402,11 +404,29 @@ export function App() {
       {/* Barra de Estatísticas & Selos */}
       <StatsBar />
 
-      {/* Navegação de Categorias / Modalidades Dinâmicas */}
+      {/* Navegação de Categorias / Modalidades Dinâmicas em Formato App Hub */}
       <CategoryNav
         categories={dynamicCategories}
         selectedCategory={selectedCategory}
-        onSelectCategory={(cat) => setSelectedCategory(cat)}
+        onSelectCategory={(cat) => {
+          setSelectedCategory(cat);
+          if (cat === 'all') {
+            setActiveViewMode('all');
+          } else {
+            setActiveViewMode('category');
+          }
+        }}
+        selectedNeighborhood={selectedNeighborhood}
+        onSelectNeighborhood={(slug) => {
+          setSelectedNeighborhood(slug);
+          if (slug === 'all') {
+            setActiveViewMode('all');
+          } else {
+            setActiveViewMode('neighborhood');
+          }
+        }}
+        activeViewMode={activeViewMode}
+        onChangeViewMode={setActiveViewMode}
         onOpenTides={handleOpenTides}
       />
 
@@ -419,6 +439,12 @@ export function App() {
         onToggleFavorite={handleToggleFavorite}
         onViewPlaceDetails={(place) => setSelectedPlace(place)}
         onOpenCheckout={handleOpenCheckout}
+        onOpenTides={handleOpenTides}
+        activeViewMode={activeViewMode}
+        onChangeViewMode={setActiveViewMode}
+        selectedNeighborhood={selectedNeighborhood}
+        onSelectNeighborhood={setSelectedNeighborhood}
+        onSelectCategory={setSelectedCategory}
       />
 
       {/* Roteiros Prontos (1, 3, 5 dias, temáticos) */}

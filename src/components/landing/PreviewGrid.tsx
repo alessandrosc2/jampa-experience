@@ -23,7 +23,9 @@ import {
   Scissors,
   Palmtree,
   Car,
-  Lightbulb
+  Lightbulb,
+  ArrowLeft,
+  ArrowRight
 } from 'lucide-react';
 import { Place, CategoryId, Topic, Neighborhood } from '../../types/place';
 import { PlacePreviewCard } from './PlacePreviewCard';
@@ -38,6 +40,12 @@ interface PreviewGridProps {
   onToggleFavorite?: (placeId: string) => void;
   onViewPlaceDetails: (place: Place) => void;
   onOpenCheckout?: () => void;
+  onOpenTides?: () => void;
+  activeViewMode?: 'hub' | 'category' | 'neighborhood' | 'all';
+  onChangeViewMode?: (mode: 'hub' | 'category' | 'neighborhood' | 'all') => void;
+  selectedNeighborhood?: string;
+  onSelectNeighborhood?: (slug: string) => void;
+  onSelectCategory?: (id: CategoryId | 'all') => void;
 }
 
 const topicIconMap: Record<string, React.ReactNode> = {
@@ -138,14 +146,27 @@ export const PreviewGrid: React.FC<PreviewGridProps> = ({
   favoriteIds = [],
   onToggleFavorite,
   onViewPlaceDetails,
-  onOpenCheckout
+  onOpenCheckout,
+  onOpenTides,
+  activeViewMode = 'hub',
+  onChangeViewMode,
+  selectedNeighborhood: propNeighborhood,
+  onSelectNeighborhood,
+  onSelectCategory
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>('all');
+  const [internalNeighborhood, setInternalNeighborhood] = useState<string>('all');
   const [selectedPrice, setSelectedPrice] = useState<string>('all');
   const [sortByDistance, setSortByDistance] = useState(false);
   const [userLocation, setUserLocation] = useState<UserCoordinates | null>(null);
   const [isLocating, setIsLocating] = useState(false);
+
+  // Sincroniza bairro ativo
+  const selectedNeighborhood = propNeighborhood !== undefined ? propNeighborhood : internalNeighborhood;
+  const setSelectedNeighborhood = (val: string) => {
+    setInternalNeighborhood(val);
+    if (onSelectNeighborhood) onSelectNeighborhood(val);
+  };
 
   // Bairros e Tópicos dinâmicos do CMS Admin
   const cmsNeighborhoods = useMemo(() => adminService.getNeighborhoods(), [places]);
@@ -215,16 +236,45 @@ export const PreviewGrid: React.FC<PreviewGridProps> = ({
     }
   };
 
-  // Filtragem base dos locais
+  // Filtragem base dos locais com categorização cruzada e categoryIds
   const filteredPlaces = useMemo(() => {
     let list = places.filter((place) => {
-      // Se um bairro estiver selecionado, a visualização exibe todos os tópicos do bairro
-      const matchesCat =
-        selectedNeighborhood !== 'all' ||
-        selectedCategory === 'all' ||
-        place.categoryId === selectedCategory;
+      // 1. Filtragem por Categoria (com suporte a multicategorias 1-para-N)
+      let matchesCat = true;
+      if (selectedCategory !== 'all') {
+        const catIds = place.categoryIds && place.categoryIds.length > 0
+          ? place.categoryIds
+          : [place.categoryId];
 
+        matchesCat =
+          catIds.includes(selectedCategory) ||
+          place.categoryId === selectedCategory ||
+          (selectedCategory === 'restaurantes' && (
+            catIds.includes('restaurantes') ||
+            place.categoryId === 'restaurantes' ||
+            place.categoryId === 'cafes' ||
+            (place.modalityName && (
+              place.modalityName.toLowerCase().includes('restaurante') ||
+              place.modalityName.toLowerCase().includes('gastronomia') ||
+              place.modalityName.toLowerCase().includes('café') ||
+              place.modalityName.toLowerCase().includes('bistrô')
+            ))
+          )) ||
+          (selectedCategory === 'passeios' && (
+            catIds.includes('passeios') ||
+            place.categoryId === 'pontos-turisticos' ||
+            place.categoryId === 'por-do-sol'
+          )) ||
+          (selectedCategory === 'dicas' && (
+            catIds.includes('dicas') ||
+            (place.tips && place.tips.length > 0)
+          ));
+      }
+
+      // 2. Filtragem por Bairro
       const matchesNeighborhood = isPlaceInNeighborhood(place, selectedNeighborhood, currentNeighborhoodObj);
+
+      // 3. Demais filtros
       const matchesPrice = selectedPrice === 'all' || place.priceLevel === selectedPrice;
       const matchesSearch =
         searchQuery.trim() === '' ||
@@ -388,10 +438,69 @@ export const PreviewGrid: React.FC<PreviewGridProps> = ({
           })}
         </div>
 
+        {/* Banner de Navegação Focada (Visível ao navegar em seção, bairro ou catálogo) */}
+        {(activeViewMode !== 'hub' || selectedCategory !== 'all' || selectedNeighborhood !== 'all') && (
+          <div className="focused-nav-banner glass-panel">
+            <button
+              type="button"
+              className="back-to-hub-btn"
+              onClick={() => {
+                if (onChangeViewMode) onChangeViewMode('hub');
+                setSelectedNeighborhood('all');
+                if (onSelectCategory) onSelectCategory('all');
+                const catEl = document.getElementById('categorias');
+                if (catEl) catEl.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              <ArrowLeft size={18} />
+              <span>Voltar ao Menu Principal</span>
+            </button>
+            <div className="focused-info-meta">
+              <span className="focused-pill-badge">
+                {selectedNeighborhood !== 'all'
+                  ? `📍 Bairro: ${currentNeighborhoodObj?.name || selectedNeighborhood}`
+                  : selectedCategory !== 'all'
+                  ? `🎯 Categoria: ${selectedCategory.toUpperCase()}`
+                  : '🗂️ Catálogo Completo'}
+              </span>
+              <span className="focused-count-tag">
+                {filteredPlaces.length} {filteredPlaces.length === 1 ? 'local encontrado' : 'locais encontrados'}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* ======================================================== */}
-        {/* CASO 1: BAIRRO ESPECÍFICO SELECIONADO -> ORGANIZADO POR TÓPICOS */}
+        {/* CASO A: MODO HUB INICIAL (TELA LIMPA ESTILO APP, SEM CARDS EMPILHADOS) */}
         {/* ======================================================== */}
-        {selectedNeighborhood !== 'all' ? (
+        {activeViewMode === 'hub' && selectedCategory === 'all' && selectedNeighborhood === 'all' && !searchQuery.trim() ? (
+          <div className="hub-empty-state-panel glass-panel">
+            <div className="hub-empty-badge">
+              <Sparkles size={16} color="#00B4D8" />
+              <span>Navegação Limpa Estilo App</span>
+            </div>
+            <h3 className="hub-empty-title">
+              Escolha uma categoria ou bairro no menu acima
+            </h3>
+            <p className="hub-empty-desc">
+              Para você navegar com facilidade sem dezenas de opções misturadas, clique em um dos cartões no menu acima (como <strong>Restaurantes</strong>, <strong>Praias</strong> ou <strong>Bairros</strong>) para ver apenas o que procura. Ou clique abaixo para ver o catálogo completo:
+            </p>
+            <button
+              type="button"
+              className="hub-open-all-btn"
+              onClick={() => {
+                if (onChangeViewMode) onChangeViewMode('all');
+                if (onSelectCategory) onSelectCategory('all');
+              }}
+            >
+              <span>Ver Catálogo Completo com Todas as Opções ({places.length} locais)</span>
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        ) : selectedNeighborhood !== 'all' ? (
+          /* ======================================================== */
+          /* CASO 1: BAIRRO ESPECÍFICO SELECIONADO -> ORGANIZADO POR TÓPICOS */
+          /* ======================================================== */
           <div className="neighborhood-organized-view">
             {/* Cabeçalho do Bairro Selecionado */}
             <div className="neighborhood-header-banner glass-panel">
@@ -977,6 +1086,141 @@ export const PreviewGrid: React.FC<PreviewGridProps> = ({
           color: #F8FAFC;
           font-weight: 700;
           box-shadow: 0 0 14px rgba(0, 180, 216, 0.35);
+        }
+
+        /* Banner de Navegação Focada */
+        .focused-nav-banner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          padding: 1rem 1.4rem;
+          margin-bottom: var(--space-xl);
+          border-radius: var(--radius-xl);
+          background: linear-gradient(135deg, rgba(12, 20, 31, 0.95), rgba(15, 23, 42, 0.95));
+          border: 1px solid rgba(0, 180, 216, 0.3);
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+          flex-wrap: wrap;
+        }
+
+        .back-to-hub-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.6rem;
+          padding: 0.65rem 1.25rem;
+          border-radius: var(--radius-full);
+          background: rgba(0, 180, 216, 0.12);
+          border: 1px solid #00B4D8;
+          color: #00B4D8;
+          font-family: var(--font-display);
+          font-size: 0.9rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          min-height: 44px;
+        }
+
+        .back-to-hub-btn:hover {
+          background: #00B4D8;
+          color: #050B14;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 15px rgba(0, 180, 216, 0.35);
+        }
+
+        .focused-info-meta {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          flex-wrap: wrap;
+        }
+
+        .focused-pill-badge {
+          display: inline-flex;
+          align-items: center;
+          padding: 0.4rem 0.9rem;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: var(--radius-full);
+          color: #F8FAFC;
+          font-size: 0.85rem;
+          font-weight: 700;
+        }
+
+        .focused-count-tag {
+          font-size: 0.85rem;
+          color: #94A3B8;
+          font-weight: 600;
+        }
+
+        /* Hub Empty State (Substitui os 40 cards na página inicial) */
+        .hub-empty-state-panel {
+          text-align: center;
+          padding: 3rem 2rem;
+          border-radius: var(--radius-2xl);
+          background: linear-gradient(135deg, rgba(12, 20, 31, 0.7), rgba(15, 23, 42, 0.8));
+          border: 1px dashed rgba(0, 180, 216, 0.35);
+          margin-bottom: var(--space-2xl);
+          max-width: 760px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .hub-empty-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          padding: 0.4rem 1rem;
+          background: rgba(0, 180, 216, 0.12);
+          border: 1px solid rgba(0, 180, 216, 0.3);
+          border-radius: var(--radius-full);
+          color: #00B4D8;
+          font-size: 0.8rem;
+          font-weight: 700;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+          margin-bottom: 1.25rem;
+        }
+
+        .hub-empty-title {
+          font-family: var(--font-display);
+          font-size: 1.5rem;
+          font-weight: 800;
+          color: #F8FAFC;
+          margin-bottom: 0.85rem;
+          line-height: 1.3;
+        }
+
+        .hub-empty-desc {
+          color: #94A3B8;
+          font-size: 1rem;
+          line-height: 1.6;
+          max-width: 600px;
+          margin: 0 auto 1.75rem auto;
+        }
+
+        .hub-open-all-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.75rem;
+          padding: 0.95rem 1.75rem;
+          background: linear-gradient(135deg, #00B4D8, #0077B6);
+          border: none;
+          border-radius: var(--radius-full);
+          color: #FFFFFF;
+          font-family: var(--font-display);
+          font-size: 1rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.25s ease;
+          box-shadow: 0 4px 20px rgba(0, 180, 216, 0.35);
+          min-height: 48px;
+        }
+
+        .hub-open-all-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 25px rgba(0, 180, 216, 0.5);
+          background: linear-gradient(135deg, #38BDF8, #00B4D8);
         }
 
         @media (max-width: 768px) {
