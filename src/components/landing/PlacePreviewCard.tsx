@@ -165,6 +165,7 @@ export const PlacePreviewCard: React.FC<PlacePreviewCardProps> = ({
           position: relative;
           width: 100%;
           height: 220px;
+          aspect-ratio: 16 / 9;
           overflow: hidden;
           background: #09111b;
         }
@@ -183,7 +184,7 @@ export const PlacePreviewCard: React.FC<PlacePreviewCardProps> = ({
         .card-img-gradient {
           position: absolute;
           inset: 0;
-          background: linear-gradient(180deg, rgba(6, 11, 17, 0.3) 0%, rgba(6, 11, 17, 0.85) 100%);
+          background: linear-gradient(180deg, rgba(6, 11, 17, 0.2) 0%, rgba(6, 11, 17, 0.8) 100%);
         }
 
         .card-top-badges {
@@ -207,11 +208,11 @@ export const PlacePreviewCard: React.FC<PlacePreviewCardProps> = ({
           display: flex;
           align-items: center;
           gap: 0.3rem;
-          background: rgba(6, 11, 17, 0.8);
+          background: rgba(6, 11, 17, 0.85);
           backdrop-filter: blur(8px);
           padding: 0.25rem 0.6rem;
           border-radius: var(--radius-full);
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          border: 1px solid rgba(255, 255, 255, 0.15);
           font-size: 0.8125rem;
           font-weight: 700;
           color: #F8FAFC;
@@ -253,35 +254,36 @@ export const PlacePreviewCard: React.FC<PlacePreviewCardProps> = ({
           display: flex;
           align-items: center;
           gap: 0.35rem;
-          background: rgba(244, 162, 97, 0.9);
+          background: rgba(14, 25, 40, 0.9);
           backdrop-filter: blur(8px);
-          color: #060B11;
-          font-size: 0.6875rem;
-          font-weight: 800;
+          color: #F4A261;
+          border: 1px solid rgba(244, 162, 97, 0.4);
+          font-size: 0.72rem;
+          font-weight: 700;
           padding: 0.25rem 0.65rem;
           border-radius: var(--radius-full);
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
         }
 
         .vip-unlocked-badge {
           display: flex;
           align-items: center;
           gap: 0.35rem;
-          background: rgba(16, 185, 129, 0.85);
+          background: rgba(16, 185, 129, 0.9);
           backdrop-filter: blur(8px);
           color: #FFFFFF;
-          font-size: 0.6875rem;
+          font-size: 0.72rem;
           font-weight: 700;
           padding: 0.25rem 0.65rem;
           border-radius: var(--radius-full);
-          box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+          box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
         }
 
         .card-body {
-          padding: var(--space-md) var(--space-lg) var(--space-lg);
+          padding: 1rem 1.15rem 1.15rem;
           display: flex;
           flex-direction: column;
-          gap: var(--space-xs);
+          gap: 0.45rem;
           flex-grow: 1;
         }
 
@@ -289,23 +291,24 @@ export const PlacePreviewCard: React.FC<PlacePreviewCardProps> = ({
           display: flex;
           align-items: center;
           gap: 0.35rem;
-          font-size: 0.78125rem;
+          font-size: 0.82rem;
           color: #00B4D8;
           font-weight: 600;
         }
 
         .card-title {
           font-family: var(--font-display);
-          font-size: 1.15rem;
-          font-weight: 700;
+          font-size: 1.2rem;
+          font-weight: 750;
           color: #F8FAFC;
-          line-height: 1.3;
+          line-height: 1.25;
+          letter-spacing: -0.01em;
         }
 
         .card-teaser {
-          font-size: 0.875rem;
-          color: #94A3B8;
-          line-height: 1.5;
+          font-size: 0.9rem;
+          color: #CBD5E1;
+          line-height: 1.55;
           display: -webkit-box;
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
@@ -323,34 +326,33 @@ export const PlacePreviewCard: React.FC<PlacePreviewCardProps> = ({
           display: inline-flex;
           align-items: center;
           font-family: var(--font-display);
-          font-size: 0.6875rem;
+          font-size: 0.72rem;
           font-weight: 800;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #00B4D8;
-          margin-top: 0.15rem;
-          margin-bottom: -0.15rem;
+          color: #38BDF8;
+          margin-top: 0.1rem;
         }
 
         .card-member-benefit-pill {
           display: inline-flex;
           align-items: center;
           gap: 0.35rem;
-          padding: 0.25rem 0.55rem;
+          padding: 0.3rem 0.65rem;
           background: rgba(244, 162, 97, 0.12);
-          border: 1px solid rgba(244, 162, 97, 0.3);
+          border: 1px solid rgba(244, 162, 97, 0.35);
           border-radius: var(--radius-md);
-          font-size: 0.75rem;
+          font-size: 0.78rem;
           font-weight: 700;
           color: #F4A261;
           margin-top: 0.25rem;
         }
 
         .card-tips-teaser {
-          margin-top: var(--space-xs);
-          padding: var(--space-xs) var(--space-sm);
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px dashed var(--border-subtle);
+          margin-top: 0.25rem;
+          padding: 0.5rem 0.75rem;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px dashed rgba(255, 255, 255, 0.15);
           border-radius: var(--radius-md);
         }
 
@@ -358,56 +360,57 @@ export const PlacePreviewCard: React.FC<PlacePreviewCardProps> = ({
           display: flex;
           align-items: center;
           gap: 0.35rem;
-          font-size: 0.75rem;
-          font-weight: 700;
+          font-size: 0.78rem;
+          font-weight: 750;
           color: #F4A261;
         }
 
         .tips-preview-box {
           position: relative;
           margin-top: 0.25rem;
-          font-size: 0.78125rem;
-          color: #94A3B8;
+          font-size: 0.8125rem;
+          color: #E2E8F0;
         }
 
         .unlocked-tip-preview {
-          color: #CBD5E1;
+          color: #E2E8F0;
         }
 
         .blur-lock-tag {
           display: flex;
           align-items: center;
           gap: 0.35rem;
-          font-size: 0.71875rem;
+          font-size: 0.75rem;
           color: #FCA5A5;
           font-weight: 600;
         }
 
         .card-footer {
           margin-top: auto;
-          padding-top: var(--space-sm);
+          padding-top: 0.65rem;
         }
 
         .card-action-btn {
           width: 100%;
+          min-height: 44px;
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 0.5rem;
-          padding: 0.6rem;
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid var(--border-subtle);
+          padding: 0.65rem 1rem;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.15);
           border-radius: var(--radius-full);
           font-family: var(--font-display);
-          font-size: 0.8125rem;
+          font-size: 0.875rem;
           font-weight: 700;
-          color: #E2E8F0;
+          color: #F8FAFC;
           transition: all var(--transition-fast);
         }
 
         .btn-unlock-style {
-          background: rgba(244, 162, 97, 0.12);
-          border-color: rgba(244, 162, 97, 0.4);
+          background: linear-gradient(135deg, rgba(244, 162, 97, 0.18) 0%, rgba(231, 111, 81, 0.22) 100%);
+          border-color: rgba(244, 162, 97, 0.45);
           color: #F4A261;
         }
 

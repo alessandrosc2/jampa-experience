@@ -402,12 +402,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         @media (max-width: 768px) {
           .hero-section {
-            padding-top: calc(var(--header-height) + 1.75rem);
-            padding-bottom: 2.5rem;
+            padding-top: calc(var(--header-height) + 1.25rem);
+            padding-bottom: 2rem;
             min-height: auto;
           }
+          .hero-vignette {
+            background: 
+              radial-gradient(circle at 50% 20%, rgba(6, 11, 17, 0.65) 0%, #060B11 88%),
+              linear-gradient(180deg, rgba(6, 11, 17, 0.7) 0%, #060B11 100%);
+          }
           .hero-content {
-            gap: 1.25rem;
+            gap: 1.15rem;
+          }
+          .hero-headline {
+            font-size: 2.15rem;
+            line-height: 1.18;
+          }
+          .hero-subheadline {
+            font-size: 0.95rem;
+            color: #E2E8F0;
+            line-height: 1.55;
+          }
+          .hero-cta-group {
+            flex-direction: column;
+            width: 100%;
+          }
+          .hero-main-cta {
+            width: 100%;
+            justify-content: center;
           }
         }
 

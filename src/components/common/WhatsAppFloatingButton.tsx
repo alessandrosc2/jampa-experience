@@ -14,13 +14,16 @@ export const WhatsAppFloatingButton: React.FC<WhatsAppFloatingButtonProps> = ({
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipDismissed, setTooltipDismissed] = useState(false);
 
-  // Exibir balão de boas-vindas após 2.5 segundos
+  // Exibir balão de boas-vindas após 3 segundos apenas em telas grandes (desktop)
   useEffect(() => {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+    if (isMobile) return; // No mobile, mantemos a tela limpa sem popups automáticos
+
     const timer = setTimeout(() => {
       if (!tooltipDismissed) {
         setShowTooltip(true);
       }
-    }, 2500);
+    }, 3000);
 
     return () => clearTimeout(timer);
   }, [tooltipDismissed]);

@@ -209,7 +209,7 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
 
         .section-subtext {
           font-size: 0.95rem;
-          color: #94A3B8;
+          color: #CBD5E1;
           line-height: 1.5;
         }
 
@@ -217,7 +217,8 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
           display: inline-flex;
           align-items: center;
           gap: 0.5rem;
-          padding: 0.45rem 1.15rem;
+          padding: 0.55rem 1.15rem;
+          min-height: 44px;
           margin-top: 0.5rem;
           background: rgba(0, 180, 216, 0.08);
           border: 1px solid rgba(0, 180, 216, 0.3);
@@ -226,7 +227,16 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
           font-size: 0.85rem;
           font-weight: 700;
           cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
           transition: all 0.2s ease;
+        }
+
+        @media (max-width: 768px) {
+          .tide-header-shortcut-btn {
+            width: 100%;
+            justify-content: center;
+            font-size: 0.875rem;
+          }
         }
 
         .tide-header-shortcut-btn:hover {
@@ -284,6 +294,7 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
           align-items: center;
           gap: 0.55rem;
           padding: 0.5rem 1.15rem 0.5rem 0.6rem;
+          min-height: 44px;
           background: rgba(12, 20, 31, 0.85);
           border: 1px solid var(--border-subtle);
           border-radius: var(--radius-full);
@@ -293,6 +304,7 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
           font-weight: 600;
           white-space: nowrap;
           cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
           transition: all var(--transition-fast);
           flex-shrink: 0;
         }

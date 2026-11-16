@@ -41,25 +41,24 @@ export const LgpdConsentBanner: React.FC<LgpdConsentBannerProps> = ({
       <div className="lgpd-banner-card glass-panel">
         <div className="lgpd-icon-col">
           <div className="lgpd-shield-badge">
-            <ShieldCheck size={20} color="#00B4D8" />
+            <ShieldCheck size={18} color="#00B4D8" />
           </div>
         </div>
 
         <div className="lgpd-text-col">
-          <div className="lgpd-title-row">
-            <strong>Sua Privacidade & Proteção de Dados (LGPD)</strong>
+          <div className="lgpd-content-row">
+            <span className="lgpd-brief-text">
+              <strong>Privacidade & Cookies:</strong> Usamos dados essenciais e GPS para personalizar sua estadia em Jampa.
+            </span>
+            <button
+              type="button"
+              className="lgpd-terms-link"
+              onClick={onOpenPrivacyModal}
+            >
+              <span>Termos</span>
+              <ExternalLink size={11} />
+            </button>
           </div>
-          <p className="lgpd-desc">
-            Utilizamos cookies essenciais e geolocalização segura para calcular distâncias até as praias e personalizar sua experiência em João Pessoa. Seus dados nunca são comercializados.
-          </p>
-          <button
-            type="button"
-            className="lgpd-terms-link"
-            onClick={onOpenPrivacyModal}
-          >
-            <span>Ler Política de Privacidade & Termos de Uso</span>
-            <ExternalLink size={12} />
-          </button>
         </div>
 
         <div className="lgpd-actions-col">
@@ -69,8 +68,17 @@ export const LgpdConsentBanner: React.FC<LgpdConsentBannerProps> = ({
             onClick={handleAccept}
             className="lgpd-accept-btn"
           >
-            Concordar e Continuar
+            Concordar
           </Button>
+          <button
+            type="button"
+            className="lgpd-dismiss-btn"
+            onClick={handleAccept}
+            aria-label="Dispensar aviso de privacidade"
+            title="Fechar aviso"
+          >
+            <X size={16} />
+          </button>
         </div>
       </div>
 
@@ -80,17 +88,17 @@ export const LgpdConsentBanner: React.FC<LgpdConsentBannerProps> = ({
           bottom: 1rem;
           left: 1rem;
           right: 1rem;
-          max-width: 780px;
+          max-width: 680px;
           margin: 0 auto;
-          z-index: 995;
-          animation: slideUpLgpd 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+          z-index: 998;
+          animation: slideUpLgpd 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         @media (max-width: 768px) {
           .lgpd-banner-wrapper {
-            bottom: calc(4.6rem + env(safe-area-inset-bottom, 12px)); /* Acima da barra de navegação inferior */
-            left: 0.75rem;
-            right: 0.75rem;
+            bottom: calc(4.75rem + env(safe-area-inset-bottom, 12px));
+            left: 0.5rem;
+            right: 0.5rem;
           }
         }
 
@@ -108,22 +116,21 @@ export const LgpdConsentBanner: React.FC<LgpdConsentBannerProps> = ({
         .lgpd-banner-card {
           display: flex;
           align-items: center;
-          gap: var(--space-md);
-          padding: 0.9rem 1.2rem;
-          background: rgba(8, 15, 24, 0.96);
+          gap: 0.75rem;
+          padding: 0.65rem 0.95rem;
+          background: rgba(6, 11, 17, 0.96);
           backdrop-filter: blur(20px);
           -webkit-backdrop-filter: blur(20px);
-          border: 1px solid rgba(0, 180, 216, 0.3);
-          border-radius: var(--radius-lg);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(0, 180, 216, 0.15);
+          border: 1px solid rgba(0, 180, 216, 0.35);
+          border-radius: var(--radius-full);
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 180, 216, 0.15);
         }
 
         @media (max-width: 640px) {
           .lgpd-banner-card {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0.75rem;
-            padding: 0.9rem 1rem;
+            border-radius: var(--radius-lg);
+            padding: 0.6rem 0.8rem;
+            gap: 0.5rem;
           }
         }
 
@@ -131,17 +138,12 @@ export const LgpdConsentBanner: React.FC<LgpdConsentBannerProps> = ({
           display: flex;
           align-items: center;
           justify-content: center;
-        }
-
-        @media (max-width: 640px) {
-          .lgpd-icon-col {
-            display: none;
-          }
+          flex-shrink: 0;
         }
 
         .lgpd-shield-badge {
-          width: 38px;
-          height: 38px;
+          width: 32px;
+          height: 32px;
           border-radius: 50%;
           background: rgba(0, 180, 216, 0.12);
           border: 1px solid rgba(0, 180, 216, 0.3);
@@ -152,37 +154,40 @@ export const LgpdConsentBanner: React.FC<LgpdConsentBannerProps> = ({
 
         .lgpd-text-col {
           flex: 1;
+          min-width: 0;
+        }
+
+        .lgpd-content-row {
           display: flex;
-          flex-direction: column;
-          gap: 0.25rem;
-          text-align: left;
+          align-items: center;
+          gap: 0.5rem;
+          flex-wrap: wrap;
         }
 
-        .lgpd-title-row strong {
-          font-size: 0.84375rem;
+        .lgpd-brief-text {
+          font-size: 0.78rem;
+          color: #E2E8F0;
+          line-height: 1.35;
+        }
+
+        .lgpd-brief-text strong {
           color: #F8FAFC;
-        }
-
-        .lgpd-desc {
-          font-size: 0.75rem;
-          color: #94A3B8;
-          line-height: 1.4;
         }
 
         .lgpd-terms-link {
           display: inline-flex;
           align-items: center;
-          gap: 0.3rem;
+          gap: 0.2rem;
           background: transparent;
           border: none;
           padding: 0;
           color: #38BDF8;
-          font-size: 0.71875rem;
-          font-weight: 600;
+          font-size: 0.75rem;
+          font-weight: 700;
           cursor: pointer;
           text-decoration: underline;
           text-underline-offset: 2px;
-          width: fit-content;
+          white-space: nowrap;
         }
 
         .lgpd-terms-link:hover {
@@ -192,19 +197,34 @@ export const LgpdConsentBanner: React.FC<LgpdConsentBannerProps> = ({
         .lgpd-actions-col {
           display: flex;
           align-items: center;
-          gap: 0.5rem;
+          gap: 0.35rem;
           flex-shrink: 0;
         }
 
         .lgpd-accept-btn {
           white-space: nowrap;
+          padding: 0.35rem 0.85rem !important;
+          font-size: 0.8rem !important;
+          border-radius: var(--radius-full) !important;
         }
 
-        @media (max-width: 640px) {
-          .lgpd-accept-btn {
-            width: 100%;
-            justify-content: center;
-          }
+        .lgpd-dismiss-btn {
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.08);
+          border: none;
+          color: #94A3B8;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .lgpd-dismiss-btn:hover {
+          background: rgba(239, 68, 68, 0.25);
+          color: #EF4444;
         }
       `}</style>
     </aside>

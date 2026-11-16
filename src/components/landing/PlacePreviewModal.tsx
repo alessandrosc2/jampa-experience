@@ -1370,14 +1370,25 @@ export const PlacePreviewModal: React.FC<PlacePreviewModalProps> = ({
 
           @media (max-width: 640px) {
             .main-image-container {
-              height: 220px;
+              height: 200px;
             }
             .lock-modal-cta-box {
               flex-direction: column;
               align-items: stretch;
+              gap: 1rem;
             }
             .modal-unlock-cta-btn {
               width: 100%;
+              min-height: 52px;
+              justify-content: center;
+              font-size: 0.95rem;
+            }
+            .partner-contact-channels {
+              grid-template-columns: 1fr;
+            }
+            .partner-channel-btn {
+              min-height: 44px;
+              font-size: 0.875rem;
             }
           }
         `}</style>

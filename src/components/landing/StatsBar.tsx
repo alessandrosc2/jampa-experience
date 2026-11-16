@@ -98,14 +98,27 @@ export const StatsBar: React.FC = () => {
         @media (max-width: 900px) {
           .stats-grid {
             grid-template-columns: repeat(2, 1fr);
-            gap: var(--space-lg);
+            gap: var(--space-md);
+            padding: var(--space-md);
           }
         }
 
         @media (max-width: 540px) {
           .stats-grid {
-            grid-template-columns: 1fr;
-            padding: var(--space-md);
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem;
+            padding: 0.75rem;
+          }
+          .stat-icon-wrap {
+            width: 36px;
+            height: 36px;
+          }
+          .stat-value {
+            font-size: 1rem;
+          }
+          .stat-label {
+            font-size: 0.72rem;
+            color: #CBD5E1;
           }
         }
       `}</style>

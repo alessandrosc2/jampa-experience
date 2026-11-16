@@ -620,21 +620,21 @@ export const PreviewGrid: React.FC<PreviewGridProps> = ({
           border: none;
           outline: none;
           color: #F8FAFC;
-          font-size: 0.875rem;
-          font-family: var(--font-sans);
+          font-size: 1rem;
+          font-family: inherit;
         }
 
         .search-input::placeholder {
-          color: #64748B;
+          color: #94A3B8;
         }
 
         .clear-search-btn {
           background: none;
           border: none;
-          color: #94A3B8;
-          font-size: 0.75rem;
+          color: #CBD5E1;
+          font-size: 0.8rem;
           cursor: pointer;
-          padding: 0.2rem 0.4rem;
+          padding: 0.3rem 0.5rem;
         }
 
         .toolbar-controls-right {
@@ -645,13 +645,14 @@ export const PreviewGrid: React.FC<PreviewGridProps> = ({
         }
 
         .filter-select-input {
+          min-height: 44px;
           padding: 0.6rem 1rem;
           border-radius: var(--radius-full);
-          border: 1px solid var(--border-subtle);
-          background: rgba(12, 20, 31, 0.85);
-          color: #E2E8F0;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          background: rgba(12, 20, 31, 0.9);
+          color: #F8FAFC;
           font-family: var(--font-display);
-          font-size: 0.8125rem;
+          font-size: 0.875rem;
           font-weight: 600;
           cursor: pointer;
           outline: none;
@@ -946,36 +947,42 @@ export const PreviewGrid: React.FC<PreviewGridProps> = ({
         }
 
         .quick-tag-chip {
-          padding: 0.45rem 0.9rem;
-          background: rgba(255, 255, 255, 0.04);
-          border: 1px solid rgba(255, 255, 255, 0.08);
+          padding: 0.5rem 0.95rem;
+          min-height: 38px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: var(--radius-full);
-          color: #94A3B8;
-          font-size: 0.8125rem;
+          color: #CBD5E1;
+          font-size: 0.85rem;
           font-weight: 600;
           white-space: nowrap;
           cursor: pointer;
           transition: all 0.2s ease;
           flex-shrink: 0;
+          -webkit-tap-highlight-color: transparent;
         }
 
         .quick-tag-chip:hover {
-          background: rgba(0, 180, 216, 0.1);
+          background: rgba(0, 180, 216, 0.12);
           color: #38BDF8;
-          border-color: rgba(0, 180, 216, 0.3);
+          border-color: rgba(0, 180, 216, 0.4);
         }
 
         .quick-tag-chip.active {
-          background: linear-gradient(135deg, rgba(0, 180, 216, 0.25), rgba(244, 162, 97, 0.15));
+          background: linear-gradient(135deg, rgba(0, 180, 216, 0.3), rgba(244, 162, 97, 0.2));
           border-color: #00B4D8;
           color: #F8FAFC;
           font-weight: 700;
-          box-shadow: 0 0 12px rgba(0, 180, 216, 0.3);
+          box-shadow: 0 0 14px rgba(0, 180, 216, 0.35);
         }
 
         @media (max-width: 768px) {
           .places-cards-grid {
             grid-template-columns: 1fr;
+            gap: 1.25rem;
           }
           .search-box {
             width: 100%;
@@ -986,9 +993,10 @@ export const PreviewGrid: React.FC<PreviewGridProps> = ({
           }
           .filter-select-input {
             flex: 1;
+            min-width: 140px;
           }
           .neighborhood-header-banner {
-            padding: var(--space-lg);
+            padding: var(--space-md);
           }
           .neigh-banner-title {
             font-size: 1.35rem;

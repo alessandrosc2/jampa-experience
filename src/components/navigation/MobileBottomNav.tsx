@@ -144,14 +144,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 0.18rem;
+          gap: 0.2rem;
           background: transparent;
           border: none;
-          padding: 0.35rem 0.2rem;
+          min-height: 48px;
+          padding: 0.45rem 0.2rem;
           cursor: pointer;
           border-radius: 9999px;
           transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-          color: #94A3B8;
+          color: #CBD5E1;
           min-width: 0;
           -webkit-tap-highlight-color: transparent;
         }
@@ -203,16 +204,16 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           right: -2px;
           background: #EF4444;
           color: #FFFFFF;
-          font-size: 0.625rem;
+          font-size: 0.65rem;
           font-weight: 800;
-          padding: 0.1rem 0.3rem;
+          padding: 0.15rem 0.35rem;
           border-radius: 9999px;
           line-height: 1;
           box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5);
         }
 
         .nav-label {
-          font-size: 0.6875rem;
+          font-size: 0.75rem;
           font-weight: 600;
           letter-spacing: 0.02em;
           transition: color 0.2s ease;
@@ -222,7 +223,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         }
 
         .bottom-nav-item.active .nav-label {
-          color: #F8FAFC;
+          color: #FFFFFF;
           font-weight: 700;
         }
 

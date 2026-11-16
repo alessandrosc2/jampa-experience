@@ -445,35 +445,72 @@ export const Header: React.FC<HeaderProps> = ({
         .mobile-drawer {
           display: none;
           position: absolute;
-          top: var(--header-height);
+          top: 100%;
           left: 0;
           right: 0;
+          height: calc(100dvh - var(--header-height) - var(--mobile-nav-height, 68px));
           background: rgba(6, 11, 17, 0.98);
+          backdrop-filter: blur(24px);
+          -webkit-backdrop-filter: blur(24px);
           border-bottom: 1px solid var(--border-medium);
-          padding: var(--space-xl);
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+          padding: var(--space-lg);
+          overflow-y: auto;
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+          z-index: 1001;
+          animation: slideDownMenu 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideDownMenu {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
         .mobile-nav {
           display: flex;
           flex-direction: column;
-          gap: var(--space-md);
+          gap: 0.25rem;
         }
 
         .mobile-link {
           font-family: var(--font-display);
-          font-size: 1.1rem;
+          font-size: 1.05rem;
           font-weight: 700;
           color: #F8FAFC;
-          padding: 0.5rem 0;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+          padding: 0.75rem 0.5rem;
+          min-height: 48px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          text-decoration: none;
+          background: transparent;
+          border-top: none;
+          border-left: none;
+          border-right: none;
+          width: 100%;
+          text-align: left;
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+          transition: all 0.2s ease;
+        }
+
+        .mobile-link:active {
+          color: #00B4D8;
+          background: rgba(0, 180, 216, 0.05);
+          border-radius: var(--radius-sm);
+        }
+
+        .mobile-link.mobile-btn-link {
+          color: #38BDF8;
+          font-weight: 800;
         }
 
         .mobile-drawer-footer {
           display: flex;
           flex-direction: column;
           gap: var(--space-sm);
-          margin-top: var(--space-md);
+          margin-top: var(--space-lg);
+          padding-bottom: var(--space-md);
         }
 
         .w-full {

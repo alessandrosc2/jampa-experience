@@ -186,8 +186,14 @@ export const Modal: React.FC<ModalProps> = ({
           .modal-header {
             padding: var(--space-md) var(--space-lg);
           }
+          .modal-close-btn {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+          }
           .modal-body {
-            padding: var(--space-lg);
+            padding: var(--space-md) var(--space-md) calc(var(--space-xl) + env(safe-area-inset-bottom, 20px));
           }
         }
       `}</style>

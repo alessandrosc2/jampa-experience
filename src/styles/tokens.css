@@ -24,10 +24,10 @@
   --accent-green: #2ec4b6;
   --accent-red: #e63946;
 
-  /* Texto & Hierarquia */
+  /* Texto & Hierarquia (Alto Contraste para Luz Solar / Mobile) */
   --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
   --text-inverse: #060b11;
   --text-gold: #f4a261;
   --text-cyan: #38bdf8;
