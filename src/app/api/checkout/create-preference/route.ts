@@ -87,11 +87,14 @@ export async function POST() {
           {
             id: "jampa-experience-acesso",
             title: "Jampa Experience — Guia Turístico Premium",
+            description: "Acesso individual ao guia turístico completo de João Pessoa/PB",
+            picture_url: `${appUrl}/images/logo-jampa-experience.jpg`,
             quantity: 1,
             currency_id: "BRL",
             unit_price: priceBrl,
           },
         ],
+        statement_descriptor: "JAMPA EXPERIENCE",
         payer: {
           email: user.email,
         },
