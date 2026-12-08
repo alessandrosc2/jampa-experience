@@ -3,6 +3,16 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicConfig } from "@/lib/env";
 
 export async function updateSession(request: NextRequest) {
+  // Se o Supabase redirecionar para "/" com ?code=..., encaminha para /auth/callback
+  if (
+    request.nextUrl.pathname === "/" &&
+    request.nextUrl.searchParams.has("code")
+  ) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
+
   const response = NextResponse.next({
     request,
   });
