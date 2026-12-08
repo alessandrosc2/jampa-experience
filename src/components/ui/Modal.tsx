@@ -9,6 +9,7 @@ interface ModalProps {
   title: string;
   children: ReactNode;
   maxWidth?: "sm" | "md" | "lg" | "xl";
+  closeOnBackdrop?: boolean;
 }
 
 const widthMap = {
@@ -24,15 +25,16 @@ export function Modal({
   title,
   children,
   maxWidth = "md",
+  closeOnBackdrop = false,
 }: ModalProps) {
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !closeOnBackdrop) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, closeOnBackdrop]);
 
   if (!isOpen) return null;
 
@@ -42,7 +44,7 @@ export function Modal({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      onClick={onClose}
+      onClick={closeOnBackdrop ? onClose : undefined}
     >
       <div
         className={`w-full ${widthMap[maxWidth]} max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#0D182B] p-5 sm:p-6 shadow-2xl`}
