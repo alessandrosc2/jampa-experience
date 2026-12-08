@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  /* Cores Oficiais da Marca - Jampa Experience */
+  --jampa-black: #050505;
+  --jampa-navy: #070F1C;
+  --jampa-navy-surface: #0D182B;
+  --jampa-navy-elevated: #12213A;
+  --jampa-gold: #FFB800;
+  --jampa-gold-classic: #D9A62E;
+  --jampa-amber: #F28500;
+  --jampa-cyan: #00D2FF;
+  --jampa-cyan-brand: #00BCEB;
+  --jampa-ocean: #0082C8;
+  --jampa-white: #FFFFFF;
+  --jampa-gray-100: #F1F5F9;
+  --jampa-gray-300: #CBD5E1;
+  --jampa-gray-400: #94A3B8;
+  --jampa-gray-600: #475569;
+  --jampa-border: rgba(255, 255, 255, 0.1);
+}
+
+@theme inline {
+  --color-jampa-black: var(--jampa-black);
+  --color-jampa-navy: var(--jampa-navy);
+  --color-jampa-surface: var(--jampa-navy-surface);
+  --color-jampa-elevated: var(--jampa-navy-elevated);
+  --color-jampa-gold: var(--jampa-gold);
+  --color-jampa-gold-classic: var(--jampa-gold-classic);
+  --color-jampa-amber: var(--jampa-amber);
+  --color-jampa-cyan: var(--jampa-cyan);
+  --color-jampa-cyan-brand: var(--jampa-cyan-brand);
+  --color-jampa-ocean: var(--jampa-ocean);
+  --color-jampa-white: var(--jampa-white);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--jampa-navy);
+  color: var(--jampa-white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Gradientes Oficiais */
+.bg-gradient-sun {
+  background: linear-gradient(135deg, #FFE033 0%, #FFB800 55%, #F28500 100%);
+}
+
+.bg-gradient-ocean {
+  background: linear-gradient(90deg, #00E5FF 0%, #00D2FF 45%, #0082C8 100%);
+}
+
+.text-gradient-sun {
+  background: linear-gradient(135deg, #FFE033 0%, #FFB800 55%, #F28500 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-ocean {
+  background: linear-gradient(90deg, #00E5FF 0%, #00D2FF 50%, #0082C8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
